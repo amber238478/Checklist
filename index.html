@@ -493,6 +493,102 @@
     border-color: var(--accent-blue);
     color: var(--cream);
   }
+  /* ===== UI v2 ===== */
+  body { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
+  a { text-decoration: none; }
+
+  .header { padding: 18px 20px 16px; }
+  .header-emoji { display: inline-block; font-size: 1.5rem; margin: 0 6px 0 0; vertical-align: -2px; }
+  .header h1 { display: inline; font-size: 1.45rem; font-weight: 600; }
+  .header p { margin-top: 6px; font-size: 0.74rem; opacity: 0.8; }
+
+  /* 頁面切換分頁 */
+  .page-tabs {
+    display: flex; gap: 4px;
+    margin: 12px 16px 0; padding: 4px;
+    background: var(--paper);
+    border: 1px solid var(--brown-faint);
+    border-radius: 12px;
+  }
+  .page-tab {
+    flex: 1; text-align: center;
+    padding: 8px 0; border-radius: 9px;
+    font-size: 0.82rem; font-weight: 600;
+    color: var(--brown-light);
+    letter-spacing: 0.04em;
+    transition: all 0.2s;
+  }
+  .page-tab.active { background: var(--warm-white); color: var(--brown); box-shadow: 0 1px 4px var(--shadow); }
+
+  /* 功能按鈕列 */
+  .toggles {
+    display: flex; flex-wrap: nowrap; justify-content: flex-start;
+    gap: 8px; padding: 12px 16px 4px;
+    background: transparent; border: none;
+    overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  }
+  .toggles::-webkit-scrollbar { display: none; }
+  .toggle-btn {
+    display: flex; align-items: center; gap: 5px;
+    flex: 1 0 auto; justify-content: center;
+    padding: 7px 12px; border-radius: 99px; border: 1.5px solid;
+    background: var(--warm-white); cursor: pointer; white-space: nowrap;
+    font-family: 'Noto Serif TC', serif; font-size: 0.78rem; font-weight: 600;
+    transition: all 0.2s ease;
+  }
+  .toggle-btn.ski { border-color: var(--ski-purple); color: var(--ski-purple); }
+  .toggle-btn.dive { border-color: var(--dive-teal); color: var(--dive-teal); }
+  .toggle-btn.custom { border-color: var(--accent-blue); color: var(--accent-blue); }
+  .toggle-btn.ski.active { background: var(--ski-purple); color: #fff; }
+  .toggle-btn.dive.active { background: var(--dive-teal); color: #fff; }
+  .toggle-btn:active { transform: scale(0.97); }
+  .toggle-icon { font-size: 0.95rem; }
+
+  /* 置頂進度列 */
+  .sticky-bar {
+    position: sticky; top: 0; z-index: 50;
+    margin-top: 8px; padding: 10px 16px 10px;
+    background: rgba(250,246,240,0.92);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--brown-faint);
+  }
+  .sticky-bar .progress-info { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 6px; font-size: 0.72rem; color: var(--brown-mid); }
+  .sticky-bar .progress-info b { font-size: 0.95rem; color: var(--brown); }
+  .sticky-bar .progress-bar { height: 7px; margin: 0; background: var(--brown-faint); border-radius: 99px; overflow: hidden; }
+  .legend-mini { display: flex; gap: 12px; align-items: center; }
+  .legend-mini span { display: inline-flex; align-items: center; gap: 4px; }
+  .legend-mini i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  .legend-mini i.c1 { background: var(--check1); }
+  .legend-mini i.c2 { background: var(--check2); }
+  .progress-bar-wrap, .legend { display: none; }
+
+  /* 分類卡片 */
+  .section { margin: 12px 12px 0; border-radius: 14px; }
+  .section-header { padding: 11px 14px; gap: 8px; }
+  .section-count { font-variant-numeric: tabular-nums; transition: all 0.2s; }
+  .section.complete .section-count { background: var(--check2); color: #fff; }
+  .section.complete .section-title::after { content: ' ✓'; color: var(--check2); }
+  .section-add-btn { width: 28px; height: 28px; }
+
+  /* 項目列 */
+  .col-headers, .item { grid-template-columns: 1fr 38px 38px 26px; gap: 2px; padding-left: 14px; padding-right: 8px; }
+  .item { min-height: 42px; padding-top: 3px; padding-bottom: 3px; border-bottom: 1px solid rgba(232,217,204,0.45); }
+  .item:last-child { border-bottom: none; }
+  .item-label { font-size: 0.86rem; line-height: 1.4; }
+  .check-wrap { height: 38px; }
+  .check-box { width: 26px; height: 26px; border-radius: 7px; font-size: 0.85rem; font-weight: 700; position: relative; }
+  .check-box::before { content: ''; position: absolute; inset: -7px; } /* 加大觸控範圍 */
+  .check-box.checked { transform: scale(1.04); }
+  .del-btn { width: 24px; height: 24px; font-size: 0.8rem; opacity: 0.35; border-radius: 50%; }
+  .del-btn:hover, .del-btn:active { opacity: 1; }
+
+  /* 底部按鈕 */
+  .footer-actions { padding-top: 22px; gap: 8px; }
+  .footer-actions .btn-reset { padding: 8px 16px; font-size: 0.74rem; border-width: 1.5px; }
+  .footer-actions .btn-reset:first-child { border-color: var(--accent-orange); color: var(--accent-orange); }
+  .footer-actions .btn-reset:first-child:hover { background: var(--accent-orange); color: var(--cream); }
+
+  .modal-box input:focus, .modal-box select:focus { outline: 2px solid var(--accent-blue); outline-offset: -1px; }
 </style>
 </head>
 <body>
@@ -503,37 +599,26 @@
   <p>出發前兩次確認，放心去玩！</p>
 </div>
 
-<div class="page-links">
-  <a class="btn-reset" href="domestic.html">📄 國內旅行清單</a>
-</div>
-<div class="legend">
-  <div class="legend-item">
-    <div class="legend-dot c1"></div>
-    <span>第一次檢查（打包時）</span>
-  </div>
-  <div class="legend-item">
-    <div class="legend-dot c1 filled"></div>
-    <div class="legend-dot c2 filled"></div>
-    <span>第二次確認（出門前）</span>
-  </div>
-</div>
-
+<nav class="page-tabs">
+  <a class="page-tab active" href="index.html">✈️ 出國</a>
+  <a class="page-tab" href="domestic.html">🏡 國內</a>
+</nav>
 <div class="toggles">
   <button class="toggle-btn ski" id="toggleSki" onclick="toggleSection('ski')">
-    <span class="toggle-icon">⛷️</span> 加入滑雪項目
+    <span class="toggle-icon">⛷️</span> 滑雪裝備
   </button>
   <button class="toggle-btn dive" id="toggleDive" onclick="toggleSection('dive')">
-    <span class="toggle-icon">🤿</span> 加入潛水項目
+    <span class="toggle-icon">🤿</span> 潛水裝備
   </button>
   <button class="toggle-btn custom" id="addItemBtn" onclick="openAddItemModal()">
-    <span class="toggle-icon">➕</span> 新增物品
+    <span class="toggle-icon">➕</span> 新增
   </button>
 </div>
 
-<div class="progress-bar-wrap">
+<div class="sticky-bar">
   <div class="progress-info">
-    <span>完成進度</span>
-    <span id="progressText">0 / 0</span>
+    <span>完成 <b id="progressText">0 / 0</b> <span id="progressPct"></span></span>
+    <span class="legend-mini"><span><i class="c1"></i>1st 打包時</span><span><i class="c2"></i>2nd 出門前</span></span>
   </div>
   <div class="progress-bar">
     <div class="progress-fill" id="progressFill"></div>
@@ -806,7 +891,15 @@ function confirmAddItem() {
   customItems[sectionId].push(name);
   saveCustom();
   closeAddItemModal();
-  buildHTML();
+  document.getElementById('newItemName').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.isComposing) confirmAddItem();
+});
+document.getElementById('addItemModal').addEventListener('click', e => {
+  if (e.target.id === 'addItemModal') closeAddItemModal();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAddItemModal(); });
+
+buildHTML();
   renderAll();
   updateProgress();
 }
@@ -882,16 +975,23 @@ function updateProgress() {
   let total = 0, done = 0;
   getSections().forEach(sec => {
     const isVisible = !sec.optional || (sec.optionalType === 'ski' ? showSki : showDive);
-    if (!isVisible) return;
+    let secDone = 0;
     sec.items.forEach(item => {
-      total++;
       const s = state[item.key] || {};
-      if (s.c1 && s.c2) done++;
+      if (s.c1 && s.c2) secDone++;
     });
+    const cnt = document.getElementById(`cnt_${sec.id}`);
+    if (cnt) cnt.textContent = `${secDone}/${sec.items.length}`;
+    const secEl = document.getElementById(`sec_${sec.id}`);
+    if (secEl) secEl.classList.toggle('complete', sec.items.length > 0 && secDone === sec.items.length);
+    if (!isVisible) return;
+    total += sec.items.length;
+    done += secDone;
   });
   document.getElementById('progressText').textContent = `${done} / ${total}`;
   const pct = total > 0 ? (done / total * 100) : 0;
   document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressPct').textContent = `· ${Math.round(pct)}%`;
 }
 
 function resetAll() {
@@ -938,7 +1038,7 @@ function buildHTML() {
     html += `<div class="section-header ${headerClass}" onclick="toggleCollapse('${sec.id}')">`;
     html += `<span class="section-icon">${sec.icon}</span>`;
     html += `<span class="section-title">${sec.title}</span>`;
-    html += `<span class="section-count">${sec.items.length} 項</span>`;
+    html += `<span class="section-count" id="cnt_${sec.id}">0/${sec.items.length}</span>`;
     html += `<button class="section-add-btn" title="新增到此分類" onclick="event.stopPropagation(); openAddItemModal('${sec.id}')">+</button>`;
     html += `<span class="section-chevron">▼</span>`;
     html += `</div>`;
