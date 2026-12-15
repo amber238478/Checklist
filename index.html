@@ -607,6 +607,29 @@
   .modal-box label { font-size: 0.82rem; }
   .modal-box select, .modal-box input { font-size: 1rem; } /* 16px：避免 iPhone 輸入時自動放大畫面 */
   .modal-actions .btn-reset { font-size: 0.9rem; }
+  /* ===== 縮短頁面長度 ===== */
+  .col-headers { display: none; }              /* 欄位標題由置頂圖例取代 */
+  .item { min-height: 40px; padding-top: 1px; padding-bottom: 1px; }
+  .check-wrap { height: 34px; }
+  .section { scroll-margin-top: 120px; }
+  .section-header { padding: 9px 12px; }
+  .hide-done .item.checked-both { display: none; }
+
+  .quick-nav {
+    display: flex; gap: 6px; margin-top: 9px;
+    overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .quick-nav::-webkit-scrollbar { display: none; }
+  .nav-chip {
+    flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px;
+    padding: 4px 10px; border-radius: 99px;
+    border: 1px solid var(--brown-faint); background: var(--warm-white);
+    font-family: 'Noto Serif TC', serif; font-size: 0.8rem; color: var(--brown-mid);
+    cursor: pointer; white-space: nowrap; font-variant-numeric: tabular-nums;
+  }
+  .nav-chip.complete { background: var(--check2); border-color: var(--check2); color: #fff; }
+  .nav-chip.tool { border-style: dashed; }
+  .nav-chip.tool.on { background: var(--brown-mid); border-color: var(--brown-mid); border-style: solid; color: var(--cream); }
 </style>
 </head>
 <body>
@@ -641,6 +664,7 @@
   <div class="progress-bar">
     <div class="progress-fill" id="progressFill"></div>
   </div>
+  <div class="quick-nav" id="quickNav"></div>
 </div>
 
 <div id="checklistContainer"></div>
@@ -837,6 +861,49 @@ const LS_DIVE    = 'packlist_dive_v1';
 const LS_CUSTOM  = 'packlist_custom_v1';
 const LS_REMOVED = 'packlist_removed_v1';
 
+const LS_COLLAPSED = LS_STATE.replace('state', 'collapsed');
+const LS_HIDEDONE  = LS_STATE.replace('state', 'hidedone');
+let collapsed = JSON.parse(localStorage.getItem(LS_COLLAPSED) || '[]');
+let hideDone  = localStorage.getItem(LS_HIDEDONE) === 'true';
+function saveCollapsed() { localStorage.setItem(LS_COLLAPSED, JSON.stringify(collapsed)); }
+function setCollapsed(id, on) {
+  collapsed = collapsed.filter(x => x !== id);
+  if (on) collapsed.push(id);
+  saveCollapsed();
+  const el = document.getElementById(`sec_${id}`);
+  if (el) el.classList.toggle('collapsed', on);
+}
+function isSecDone(sec) {
+  return sec.items.length > 0 && sec.items.every(it => { const s = state[it.key] || {}; return s.c1 && s.c2; });
+}
+function buildNav() {
+  const nav = document.getElementById('quickNav');
+  let html = `<button class="nav-chip tool${hideDone ? ' on' : ''}" id="hideDoneBtn" onclick="toggleHideDone()">${hideDone ? '👁 顯示已完成' : '🙈 隱藏已完成'}</button>`;
+  html += `<button class="nav-chip tool" onclick="collapseAll()">↕ 收合全部</button>`;
+  getSections().forEach(sec => {
+    html += `<button class="nav-chip" id="nav_${sec.id}" onclick="jumpTo('${sec.id}')">${sec.icon} <span id="navc_${sec.id}"></span></button>`;
+  });
+  nav.innerHTML = html;
+}
+function jumpTo(id) {
+  setCollapsed(id, false);
+  document.getElementById(`sec_${id}`).scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function collapseAll() {
+  const ids = getSections().map(s => s.id);
+  const allClosed = ids.every(id => collapsed.includes(id));
+  ids.forEach(id => setCollapsed(id, !allClosed));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function toggleHideDone() {
+  hideDone = !hideDone;
+  localStorage.setItem(LS_HIDEDONE, hideDone);
+  document.body.classList.toggle('hide-done', hideDone);
+  const b = document.getElementById('hideDoneBtn');
+  b.classList.toggle('on', hideDone);
+  b.textContent = hideDone ? '👁 顯示已完成' : '🙈 隱藏已完成';
+}
+
 let state        = JSON.parse(localStorage.getItem(LS_STATE) || '{}');
 let showSki      = localStorage.getItem(LS_SKI)  === 'true';
 let showDive     = localStorage.getItem(LS_DIVE) === 'true';
@@ -909,15 +976,7 @@ function confirmAddItem() {
   customItems[sectionId].push(name);
   saveCustom();
   closeAddItemModal();
-  document.getElementById('newItemName').addEventListener('keydown', e => {
-  if (e.key === 'Enter' && !e.isComposing) confirmAddItem();
-});
-document.getElementById('addItemModal').addEventListener('click', e => {
-  if (e.target.id === 'addItemModal') closeAddItemModal();
-});
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAddItemModal(); });
-
-buildHTML();
+  buildHTML();
   renderAll();
   updateProgress();
 }
@@ -967,8 +1026,7 @@ function toggleSection(type) {
 }
 
 function toggleCollapse(sectionId) {
-  const el = document.getElementById(`sec_${sectionId}`);
-  el.classList.toggle('collapsed');
+  setCollapsed(sectionId, !collapsed.includes(sectionId));
 }
 
 function toggle(key, col) {
@@ -977,6 +1035,11 @@ function toggle(key, col) {
   renderItem(key);
   updateProgress();
   saveState();
+  const secId = key.split('_')[0];
+  const sec = getSections().find(x => x.id === secId);
+  if (sec && state[key].c1 && state[key].c2 && isSecDone(sec)) {
+    setTimeout(() => { if (isSecDone(sec)) setCollapsed(secId, true); }, 600);
+  }
 }
 
 function renderItem(key) {
@@ -1000,6 +1063,13 @@ function updateProgress() {
     });
     const cnt = document.getElementById(`cnt_${sec.id}`);
     if (cnt) cnt.textContent = `${secDone}/${sec.items.length}`;
+    const navc = document.getElementById(`navc_${sec.id}`);
+    if (navc) navc.textContent = `${secDone}/${sec.items.length}`;
+    const navEl = document.getElementById(`nav_${sec.id}`);
+    if (navEl) {
+      navEl.style.display = isVisible ? '' : 'none';
+      navEl.classList.toggle('complete', sec.items.length > 0 && secDone === sec.items.length);
+    }
     const secEl = document.getElementById(`sec_${sec.id}`);
     if (secEl) secEl.classList.toggle('complete', sec.items.length > 0 && secDone === sec.items.length);
     if (!isVisible) return;
@@ -1016,6 +1086,7 @@ function resetAll() {
   if (!confirm('確定要重置所有打勾嗎？')) return;
   state = {};
   saveState();
+  getSections().forEach(sec => setCollapsed(sec.id, false));
   renderAll();
   updateProgress();
 }
@@ -1052,6 +1123,7 @@ function buildHTML() {
     }
     if (sec.id === 'custom') secClass += ' custom-section';
     const headerClass = sec.headerClass || '';
+    if (collapsed.includes(sec.id)) secClass += ' collapsed';
     html += `<div class="${secClass}" id="sec_${sec.id}">`;
     html += `<div class="section-header ${headerClass}" onclick="toggleCollapse('${sec.id}')">`;
     html += `<span class="section-icon">${sec.icon}</span>`;
@@ -1074,8 +1146,18 @@ function buildHTML() {
     html += `</div></div>`;
   });
   container.innerHTML = html;
+  buildNav();
 }
 
+document.getElementById('newItemName').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.isComposing) confirmAddItem();
+});
+document.getElementById('addItemModal').addEventListener('click', e => {
+  if (e.target.id === 'addItemModal') closeAddItemModal();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAddItemModal(); });
+
+document.body.classList.toggle('hide-done', hideDone);
 buildHTML();
 // restore toggle button state from localStorage
 if (showSki) {
